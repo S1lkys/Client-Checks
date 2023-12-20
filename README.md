@@ -46,7 +46,7 @@ Powershell Logging
 ```
 LanguageMode
 ```
-$ExecutionContext.Session.State.LanguageMode 
+$ExecutionContext.SessionState.LanguageMode 
 ```
 
 LSA-Schutz PPL und Credentialguard- Flags: RunAsPPL & LsaCfgFlags
