@@ -1,5 +1,6 @@
 # Define the path to bypass_obfuscation_template.txt
-$csFilePath = ".\bypass_obfuscation_template.txt"
+$templatePath = ".\bypass_obfuscation_template.txt"
+$outfile = ".\obfuscated-bypass-HB.ps1"
 
 
 function get_hash($name, $salt){
@@ -28,7 +29,7 @@ Function Get-Randomtext
 }
 
 # Perform replacements
-$lines = Get-Content $csFilePath
+$lines = Get-Content $templatePath
 $len = $lines.count
 
 
@@ -46,15 +47,15 @@ for($i=0;$i-lt$len;$i++){
     sleep 0.5
 }
 
-$tempfilename = Get-Randomtext
-$tempfilepath = ".\"+ $tempfilename +".txt"
+$tempoutfile = Get-Randomtext
+$tempfilepath = ".\"+ $tempoutfile +".txt"
 
 $fileContent = $lines;
 $fileContent | Set-Content $tempfilepath;
 
 
 $content = Get-Content -raw $tempfilepath;
-$filename = ".\obfuscated-bypass-HB.ps1"
+$outfile = ".\obfuscated-bypass-HB.ps1"
 
 
 $obfuscatedName0 = Get-Randomtext;
@@ -85,5 +86,5 @@ Write-Host "Obfuscated Fire and Forget Amsi bypasses using" -ForegroundColor Red
 Write-Host "HardWare Breakpoints by Maximilian Barz (S.1.l.k.y)" -ForegroundColor Red ;
 Write-Host "[Obfuscation completed]" -ForegroundColor Green ;
 
-$content | out-file $filename;
+$content | out-file $outfile;
 rm $tempfilepath;
