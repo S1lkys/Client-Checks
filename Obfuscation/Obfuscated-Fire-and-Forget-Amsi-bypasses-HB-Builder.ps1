@@ -83,7 +83,7 @@ $content = $content + $RandomCode
 
 Write-Host "Obfuscated Fire and Forget Amsi bypasses using" -ForegroundColor Red ;
 Write-Host "HardWare Breakpoints by Maximilian Barz (S.1.l.k.y)" -ForegroundColor Red ;
-Write-Host "[OK]" -ForegroundColor Green ;
+Write-Host "[Obfuscation completed]" -ForegroundColor Green ;
 
 $content | out-file $filename;
 rm $tempfilepath;
