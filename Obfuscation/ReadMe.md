@@ -1,4 +1,4 @@
-### Create Fire and Forget Amsi Bypass
+### Create Fire and Forget Amsi Bypass - Obacht benutzt Add-Type -> Schreibt kurzzeitig Code auf die Platte -> Mal auf Delegates umbauen
 - Download bypass_obfuscation_template.txt
 - Download Obfuscated-Fire-and-Forget-Amsi-bypasses-HB-Builder.ps1 next to Template
 - Execute Builder 
