@@ -13,9 +13,7 @@ Function Get-Randomtext
             Numeric     = (48..57)  | Get-Random -Count 10 | % {[char]$_}
     }
  
-    #Frame Random Password from given character set
     $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase + $CharacterSet.Numeric
- 
     -join(Get-Random -Count $PasswordLength -InputObject $StringSet)
 }
 
@@ -27,12 +25,9 @@ Function Get-RandomChar
     $CharacterSet = @{
             Lowercase   = (97..122) | Get-Random -Count 10 | % {[char]$_}
             Uppercase   = (65..90)  | Get-Random -Count 10 | % {[char]$_}
-            Numeric     = (48..57)  | Get-Random -Count 10 | % {[char]$_}
     }
  
-    #Frame Random Password from given character set
     $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase
- 
     -join(Get-Random -Count $CharLength -InputObject $StringSet)
 }
 
@@ -57,10 +52,8 @@ $tempfilepath = ".\"+ $tempoutfile +".txt"
 $fileContent = $lines;
 $fileContent | Set-Content $tempfilepath;
 
-
 $content = Get-Content -raw $tempfilepath;
 $outfile = ".\obfuscated-bypass-HB.ps1"
-
 
 $obfuscatedName0 = Get-Randomtext;
 sleep 0.5
