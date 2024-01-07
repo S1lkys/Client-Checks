@@ -53,7 +53,6 @@ $fileContent = $lines;
 $fileContent | Set-Content $tempfilepath;
 
 $content = Get-Content -raw $tempfilepath;
-$outfile = ".\obfuscated-bypass-HB.ps1"
 
 $obfuscatedName0 = Get-Randomtext;
 sleep 0.5
