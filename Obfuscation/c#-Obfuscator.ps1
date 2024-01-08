@@ -1,13 +1,6 @@
-function get_hash($name, $salt){
-    $hasher = [System.Security.Cryptography.HashAlgorithm]::Create('SHA256')
-    $hash = $hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($name+ $salt))
+$templatePath = ".\bypass_obfuscation_template.txt"
 
-    $hashString = [System.BitConverter]::ToString($hash)
-    $hashString = $hashString.Replace('-', '')
-    return $hashString
-}
-
-Function Get-Salt
+Function Get-Randomtext
 {
     param([int]$PasswordLength = 10)
  
@@ -17,29 +10,36 @@ Function Get-Salt
             Numeric     = (48..57)  | Get-Random -Count 10 | % {[char]$_}
     }
  
-    #Frame Random Password from given character set
     $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase + $CharacterSet.Numeric
- 
     -join(Get-Random -Count $PasswordLength -InputObject $StringSet)
 }
 
+
+Function Get-RandomChar
+{
+    param([int]$CharLength = 1)
+ 
+    $CharacterSet = @{
+            Lowercase   = (97..122) | Get-Random -Count 10 | % {[char]$_}
+            Uppercase   = (65..90)  | Get-Random -Count 10 | % {[char]$_}
+    }
+ 
+    $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase
+    -join(Get-Random -Count $CharLength -InputObject $StringSet)
+}
+
 # Perform replacements
-$lines = Get-Content $csFilePath
+$lines = Get-Content $templatePath
 $len = $lines.count
-
-# Define the path to your C# file
-$csFilePath = "C:\Users\mbzra\source\repos\Amsi-Hardware-BreakPoints\bypass.txt"
-$salt = Get-Salt -PasswordLength 15
-
-
 
 
 for($i=0;$i-lt$len;$i++){
     $varname = "template_var_name_$i"
-    $hashed = get_hash $varname $salt
+    $newvarname = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20)
+    $randomChar = Get-RandomChar
     $pattern = "\btemplate_var_name_$i\b"
-    $hashed = "v"+$hashed
-    $lines = $lines -replace $pattern, $hashed;
+    $newvarname = $randomChar+$newvarname
+    $lines = $lines -replace $pattern, $newvarname;
     sleep 0.5
 }
 
