@@ -54,15 +54,15 @@ $fileContent | Set-Content $tempfilepath;
 
 $content = Get-Content -raw $tempfilepath;
 
-$obfuscatedName0 = Get-Randomtext;
+$obfuscatedName0 = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20);
 sleep 0.5
-$obfuscatedName1 = Get-Randomtext;
+$obfuscatedName1 = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20);
 sleep 0.5
-$obfuscatedName2 = Get-Randomtext;
+$obfuscatedName2 = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20);
 sleep 0.5
-$obfuscatedName3 = Get-Randomtext;
+$obfuscatedName3 = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20);
 sleep 0.5
-$obfuscatedName4 = Get-Randomtext;
+$obfuscatedName4 = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20);
 sleep 0.5
 
 $enc = [system.Text.Encoding]::ASCII
