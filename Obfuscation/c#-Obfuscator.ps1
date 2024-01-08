@@ -1,6 +1,17 @@
-$templatePath = ".\bypass_obfuscation_template.txt"
+# Define the path to your C# file
+$csFilePath = "C:\Users\mbzra\source\repos\Amsi-Hardware-BreakPoints\bypass.txt"
+$salt = Get-Salt -PasswordLength 15
 
-Function Get-Randomtext
+function get_hash($name, $salt){
+    $hasher = [System.Security.Cryptography.HashAlgorithm]::Create('SHA256')
+    $hash = $hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($name+ $salt))
+
+    $hashString = [System.BitConverter]::ToString($hash)
+    $hashString = $hashString.Replace('-', '')
+    return $hashString
+}
+
+Function Get-Salt
 {
     param([int]$PasswordLength = 10)
  
@@ -10,36 +21,24 @@ Function Get-Randomtext
             Numeric     = (48..57)  | Get-Random -Count 10 | % {[char]$_}
     }
  
+    #Frame Random Password from given character set
     $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase + $CharacterSet.Numeric
+ 
     -join(Get-Random -Count $PasswordLength -InputObject $StringSet)
 }
 
-
-Function Get-RandomChar
-{
-    param([int]$CharLength = 1)
- 
-    $CharacterSet = @{
-            Lowercase   = (97..122) | Get-Random -Count 10 | % {[char]$_}
-            Uppercase   = (65..90)  | Get-Random -Count 10 | % {[char]$_}
-    }
- 
-    $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase
-    -join(Get-Random -Count $CharLength -InputObject $StringSet)
-}
-
 # Perform replacements
-$lines = Get-Content $templatePath
+$lines = Get-Content $csFilePath
 $len = $lines.count
+
 
 
 for($i=0;$i-lt$len;$i++){
     $varname = "template_var_name_$i"
-    $newvarname = Get-Randomtext -PasswordLength (Get-Random -Minimum 3 -Maximum 20)
-    $randomChar = Get-RandomChar
+    $hashed = get_hash $varname $salt
     $pattern = "\btemplate_var_name_$i\b"
-    $newvarname = $randomChar+$newvarname
-    $lines = $lines -replace $pattern, $newvarname;
+    $hashed = "v"+$hashed
+    $lines = $lines -replace $pattern, $hashed;
     sleep 0.5
 }
 
