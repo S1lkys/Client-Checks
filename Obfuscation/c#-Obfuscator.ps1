@@ -35,7 +35,7 @@ $len = $lines.count
 
 for($i=0;$i-lt$len;$i++){
     $varname = "template_var_name_$i"
-    $newvarname = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20)
+    $newvarname = Get-Randomtext -PasswordLength (Get-Random -Minimum 3 -Maximum 20)
     $randomChar = Get-RandomChar
     $pattern = "\btemplate_var_name_$i\b"
     $newvarname = $randomChar+$newvarname
