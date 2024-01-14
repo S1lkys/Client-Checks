@@ -1,5 +1,6 @@
-$content = Get-Content -raw C:\Users\mbzra\source\repos\Amsi-Hardware-BreakPoints\bypass.ps1
-$filename = "C:\Users\mbzra\source\repos\Amsi-Hardware-BreakPoints\obfuscated.ps1"
+# Define the path to bypass_obfuscation_template.txt
+$templatePath = ".\bypass_obfuscation_template_minified.txt"
+$outfile = ".\obfuscated-bypass-HB.ps1"
 
 
 Function Get-Randomtext
@@ -12,12 +13,46 @@ Function Get-Randomtext
             Numeric     = (48..57)  | Get-Random -Count 10 | % {[char]$_}
     }
  
-    #Frame Random Password from given character set
-    $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase + $CharacterSet.Numeric 
- 
+    $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase + $CharacterSet.Numeric
     -join(Get-Random -Count $PasswordLength -InputObject $StringSet)
 }
 
+
+Function Get-RandomChar
+{
+    param([int]$CharLength = 1)
+ 
+    $CharacterSet = @{
+            Lowercase   = (97..122) | Get-Random -Count 10 | % {[char]$_}
+            Uppercase   = (65..90)  | Get-Random -Count 10 | % {[char]$_}
+    }
+ 
+    $StringSet = $CharacterSet.Uppercase + $CharacterSet.Lowercase
+    -join(Get-Random -Count $CharLength -InputObject $StringSet)
+}
+
+# Perform replacements
+$lines = Get-Content $templatePath
+$len = 1000
+
+
+for($i=0;$i-lt$len;$i++){
+    $varname = "template_var_name_$i"
+    $newvarname = Get-Randomtext -PasswordLength (Get-Random -Minimum 7 -Maximum 20)
+    $randomChar = Get-RandomChar
+    $pattern = "\btemplate_var_name_$i\b"
+    $newvarname = $randomChar+$newvarname
+    $lines = $lines -replace $pattern, $newvarname;
+    sleep 0.5
+}
+
+$tempoutfile = Get-Randomtext
+$tempfilepath = ".\"+ $tempoutfile +".txt"
+
+$fileContent = $lines;
+$fileContent | Set-Content $tempfilepath;
+
+$content = Get-Content -raw $tempfilepath;
 
 $obfuscatedName0 = Get-Randomtext -PasswordLength (Get-Random -Minimum 3 -Maximum 20);
 sleep 0.5
@@ -47,4 +82,5 @@ Write-Host "Obfuscated Fire and Forget Amsi bypasses using" -ForegroundColor Red
 Write-Host "HardWare Breakpoints by Maximilian Barz (S.1.l.k.y)" -ForegroundColor Red ;
 Write-Host "[Obfuscation completed]" -ForegroundColor Green ;
 
-$content | out-file $filename
+$content | out-file $outfile;
+#rm $tempfilepath;
