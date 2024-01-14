@@ -1,6 +1,9 @@
 # Define the path to bypass_obfuscation_template.txt
 $templatePath = ".\bypass_obfuscation_template_minified.txt"
+#Output Filepath and name
 $outfile = ".\obfuscated-bypass-HB.ps1"
+#Change if the script to obfuscate has over 1000 lines of Code
+$len = 1000
 
 
 Function Get-Randomtext
@@ -33,7 +36,6 @@ Function Get-RandomChar
 
 # Perform replacements
 $lines = Get-Content $templatePath
-$len = 1000
 
 
 for($i=0;$i-lt$len;$i++){
