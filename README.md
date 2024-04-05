@@ -51,3 +51,9 @@ LSA-Schutz PPL und Credentialguard- Flags: RunAsPPL & LsaCfgFlags
 reg query HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa
 ```
 
+
+## Applocker + CLM + AV Bypass through MSIX Package
+1. Copy MSIX-Applocker-Bypass_1.0.20.0_x64_Debug.msix to writable folder
+2. Start a new CMD terminal
+3. Install package
+4. It should attach to the CMD Terminal and spwan a new PowerShell terminal
