@@ -51,7 +51,13 @@ LSA-Schutz PPL und Credentialguard- Flags: RunAsPPL & LsaCfgFlags
 ```
 reg query HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa
 ```
-
+## Domain Cached Credentials 
+```
+$regPath = "HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon"
+$regKey = "CachedLogonsCount"
+$cachedLogonsCount = Get-ItemProperty -Path $regPath -Name $regKey
+Write-Output "CachedLogonsCount: $($cachedLogonsCount.$regKey)"
+```
 
 ## Applocker + CLM + AV Bypass through MSIX Package
 1. Copy MSIX-Applocker-Bypass_1.0.20.0_x64_Debug.msix to writable folder
