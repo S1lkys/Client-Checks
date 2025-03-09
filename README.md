@@ -4,7 +4,7 @@
 - https://github.com/LuemmelSec/Client-Checker/blob/main/Client-Checker.ps1
 - https://raw.githubusercontent.com/itm4n/PrivescCheck/master/PrivescCheck.ps1
 - https://www.ransom-check.de/ransomware-check/ - Test Applocker
-
+- https://github.com/wietze/Invoke-ArgFuscator
 
 ## Enumeration
 Execute Winpeas
