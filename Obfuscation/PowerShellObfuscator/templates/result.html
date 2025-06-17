@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Ergebnis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dracula.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>Ergebnis</h1>
+
+    <h2>Original:</h2>
+    <pre>{{ original }}</pre>
+
+    <h2>Obfuskiert:</h2>
+    <button class="copy-button" onclick="copyToClipboard()">📋 Kopieren</button>
+    <pre id="obfuscated">{{ obfuscated }}</pre>
+
+    <a href="{{ url_for('index') }}">Zurück</a>
+</div>
+
+<script>
+function copyToClipboard() {
+    const text = document.getElementById("obfuscated").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Obfuskierter Code wurde kopiert!");
+    }).catch(err => {
+        alert("Fehler beim Kopieren: " + err);
+    });
+}
+</script>
+</body>
+</html>

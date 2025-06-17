@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>PowerShell Obfuskator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dracula.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>PowerShell Obfuskator</h1>
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+        <label for="script">Template-Skript mit Platzhaltern (template_var_name_0 ...):</label><br>
+        <textarea name="script" rows="20" placeholder="Dein PowerShell-Template hier einfügen..." required></textarea><br><br>
+        <button type="submit">Obfuskieren</button>
+    </form>
+</div>
+</body>
+</html>
