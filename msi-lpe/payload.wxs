@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package
+    Name="MaintenanceTool"
+    Version="1.0.0.0"
+    Manufacturer="Pentest Lab"
+    UpgradeCode="E5A2F8C0-1234-4B6D-9F3A-0A1B2C3D4E5F"
+    Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <CustomAction
+      Id="RunCmdOnRepair"
+      Directory="SystemFolder"
+      ExeCommand="cmd.exe"
+      Execute="deferred"
+      Impersonate="no"
+      Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RunCmdOnRepair" Before="InstallFinalize" Condition="REINSTALL" />
+    </InstallExecuteSequence>
+
+    <Feature Id="MainFeature" Title="Main" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="MaintenanceTool" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="DummyFile" Guid="A1B2C3D4-5678-4A3B-8C9D-E0F1A2B3C4D5">
+        <File Id="Readme" Source="readme.txt" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>
