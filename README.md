@@ -64,6 +64,52 @@ $cachedLogonsCount = Get-ItemProperty -Path $regPath -Name $regKey
 Write-Output "CachedLogonsCount: $($cachedLogonsCount.$regKey)"
 ```
 
+## UAC Hardening
+```
+$hostname = hostname
+$key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
+
+$checks = @(
+    @{ Name = "FilterAdministratorToken";     Expected = 1; Desc = "Admin Approval Mode for Built-in Admin" }
+    @{ Name = "EnableUIADesktopToggle";        Expected = 0; Desc = "UIAccess without secure desktop" }
+    @{ Name = "ConsentPromptBehaviorAdmin";    Expected = 1; Desc = "Elevation prompt behavior (Admin)" }
+    @{ Name = "ConsentPromptBehaviorUser";     Expected = 0; Desc = "Elevation prompt behavior (User)" }
+    @{ Name = "EnableInstallerDetection";      Expected = 1; Desc = "Detect app installations" }
+    @{ Name = "ValidateAdminCodeSignatures";   Expected = 1; Desc = "Only elevate signed executables" }
+    @{ Name = "EnableSecureUIAPaths";          Expected = 1; Desc = "UIAccess secure location only" }
+    @{ Name = "EnableLUA";                     Expected = 1; Desc = "UAC enabled" }
+    @{ Name = "PromptOnSecureDesktop";         Expected = 1; Desc = "Secure desktop for elevation" }
+    @{ Name = "EnableVirtualization";          Expected = 1; Desc = "Virtualize write failures" }
+)
+
+Write-Host "============================================"
+Write-Host " UAC Hardening Audit - $hostname"
+Write-Host " $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
+Write-Host "============================================"
+Write-Host ""
+
+foreach ($check in $checks) {
+    $val = (Get-ItemProperty -Path $key -Name $check.Name -ErrorAction SilentlyContinue).($check.Name)
+    if ($null -eq $val) {
+        $status = "FAIL"
+        $detail = "Not set (Expected: $($check.Expected))"
+    } elseif ($val -eq $check.Expected) {
+        $status = "PASS"
+        $detail = "Value: $val"
+    } else {
+        $status = "FAIL"
+        $detail = "Value: $val (Expected: $($check.Expected))"
+    }
+    Write-Host "[$status] $($check.Desc)"
+    Write-Host "        Registry: $($check.Name) = $detail"
+    Write-Host ""
+}
+```
+
+
+
+
+
 ## Applocker + CLM + AV Bypass through MSIX Package
 1. Copy MSIX-Applocker-Bypass_1.0.20.0_x64_Debug.msix to writable folder
 2. Start a new CMD terminal
