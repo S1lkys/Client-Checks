@@ -105,9 +105,96 @@ foreach ($check in $checks) {
     Write-Host ""
 }
 ```
+## Check NLA
+```
+$hostname = hostname
+$nlaKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"
+$nlaName = "UserAuthentication"
 
+Write-Host "============================================"
+Write-Host " NLA Audit - $hostname"
+Write-Host " $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
+Write-Host "============================================"
+Write-Host ""
+Write-Host "Registry: $nlaKey\$nlaName"
 
+$val = (Get-ItemProperty -Path $nlaKey -Name $nlaName -ErrorAction SilentlyContinue).$nlaName
+if ($null -eq $val) {
+    Write-Host "[INFO] UserAuthentication key not found. RDP may be disabled."
+    Write-Host "        Current: Not set"
+} elseif ($val -eq 1) {
+    Write-Host "[PASS] Network Level Authentication (NLA) is enforced."
+    Write-Host "        Current: Value: $val"
+} else {
+    Write-Host "[FAIL] Network Level Authentication (NLA) is NOT enforced."
+    Write-Host "        Current: Value: $val (Expected: 1)"
+}
+```
 
+## Check LLMNR / Netbios / mDNS
+```
+$hostname = hostname
+Write-Host "============================================"
+Write-Host " LLMNR / mDNS / NetBIOS Audit - $hostname"
+Write-Host " $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
+Write-Host "============================================"
+Write-Host ""
+
+# LLMNR
+$llmnrKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient"
+$llmnrName = "EnableMulticast"
+Write-Host "Registry: $llmnrKey\$llmnrName"
+$llmnrVal = (Get-ItemProperty -Path $llmnrKey -Name $llmnrName -ErrorAction SilentlyContinue).$llmnrName
+if ($null -eq $llmnrVal) {
+    Write-Host "[FAIL] LLMNR: Registry key not found. LLMNR is active by default."
+    Write-Host "        Current: Not set (Expected: 0)"
+} elseif ($llmnrVal -eq 0) {
+    Write-Host "[PASS] LLMNR is disabled."
+    Write-Host "        Current: Value: $llmnrVal"
+} else {
+    Write-Host "[FAIL] LLMNR is active."
+    Write-Host "        Current: Value: $llmnrVal (Expected: 0)"
+}
+Write-Host ""
+
+# mDNS
+$mdnsKey = "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters"
+$mdnsName = "EnableMDNS"
+Write-Host "Registry: $mdnsKey\$mdnsName"
+$mdnsVal = (Get-ItemProperty -Path $mdnsKey -Name $mdnsName -ErrorAction SilentlyContinue).$mdnsName
+if ($null -eq $mdnsVal) {
+    Write-Host "[FAIL] mDNS: Registry key not found. mDNS is active by default."
+    Write-Host "        Current: Not set (Expected: 0)"
+} elseif ($mdnsVal -eq 0) {
+    Write-Host "[PASS] mDNS is disabled."
+    Write-Host "        Current: Value: $mdnsVal"
+} else {
+    Write-Host "[FAIL] mDNS is active."
+    Write-Host "        Current: Value: $mdnsVal (Expected: 0)"
+}
+Write-Host ""
+
+# NetBIOS
+Write-Host "NetBIOS per Adapter (0=Default/Active, 1=Enabled, 2=Disabled):"
+Write-Host "Source: Win32_NetworkAdapterConfiguration.TcpipNetbiosOptions"
+Write-Host ""
+$adapters = Get-CimInstance Win32_NetworkAdapterConfiguration | Where-Object { $_.TcpipNetbiosOptions -ne $null }
+if ($adapters.Count -eq 0) {
+    Write-Host "[INFO] No adapters with NetBIOS configuration found."
+} else {
+    foreach ($adapter in $adapters) {
+        $nbVal = $adapter.TcpipNetbiosOptions
+        if ($nbVal -eq 2) {
+            Write-Host "[PASS] $($adapter.Description)"
+            Write-Host "        Current: Value: $nbVal (Disabled)"
+        } else {
+            Write-Host "[FAIL] $($adapter.Description)"
+            Write-Host "        Current: Value: $nbVal (Expected: 2)"
+        }
+        Write-Host ""
+    }
+}
+```
 
 
 ## Applocker + CLM + AV Bypass through MSIX Package
