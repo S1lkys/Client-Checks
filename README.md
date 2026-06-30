@@ -70,16 +70,16 @@ $hostname = hostname
 $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
 
 $checks = @(
-    @{ Name = "FilterAdministratorToken";     Expected = 1; Desc = "Admin Approval Mode for Built-in Admin" }
-    @{ Name = "EnableUIADesktopToggle";        Expected = 0; Desc = "UIAccess without secure desktop" }
-    @{ Name = "ConsentPromptBehaviorAdmin";    Expected = 1; Desc = "Elevation prompt behavior (Admin)" }
-    @{ Name = "ConsentPromptBehaviorUser";     Expected = 0; Desc = "Elevation prompt behavior (User)" }
-    @{ Name = "EnableInstallerDetection";      Expected = 1; Desc = "Detect app installations" }
-    @{ Name = "ValidateAdminCodeSignatures";   Expected = 1; Desc = "Only elevate signed executables" }
-    @{ Name = "EnableSecureUIAPaths";          Expected = 1; Desc = "UIAccess secure location only" }
-    @{ Name = "EnableLUA";                     Expected = 1; Desc = "UAC enabled" }
-    @{ Name = "PromptOnSecureDesktop";         Expected = 1; Desc = "Secure desktop for elevation" }
-    @{ Name = "EnableVirtualization";          Expected = 1; Desc = "Virtualize write failures" }
+    @{ Name = "FilterAdministratorToken";     Expected = 1; Desc = "Admin Approval Mode for the Built-in Administrator account (FilterAdministratorToken)" }
+    @{ Name = "EnableUIADesktopToggle";        Expected = 0; Desc = "Allow UIAccess applications to prompt for elevation without using the secure desktop (EnableUIADesktopToggle)" }
+    @{ Name = "ConsentPromptBehaviorAdmin";    Expected = 1; Desc = "Behavior of the elevation prompt for administrators in Admin Approval Mode (ConsentPromptBehaviorAdmin)" }
+    @{ Name = "ConsentPromptBehaviorUser";     Expected = 0; Desc = "Behavior of the elevation prompt for standard users (ConsentPromptBehaviorUser)" }
+    @{ Name = "EnableInstallerDetection";      Expected = 1; Desc = "Detect application installations and prompt for elevation (EnableInstallerDetection)" }
+    @{ Name = "ValidateAdminCodeSignatures";   Expected = 1; Desc = "Only elevate executables that are signed and validated (ValidateAdminCodeSignatures)" }
+    @{ Name = "EnableSecureUIAPaths";          Expected = 1; Desc = "Only elevate UIAccess applications that are installed in secure locations (EnableSecureUIAPaths)" }
+    @{ Name = "EnableLUA";                     Expected = 1; Desc = "Admin Approval Mode for the Built-in Administrator account (EnableLUA)" }
+    @{ Name = "PromptOnSecureDesktop";         Expected = 1; Desc = "Switch to the secure desktop when prompting for elevation (PromptOnSecureDesktop)" }
+    @{ Name = "EnableVirtualization";          Expected = 1; Desc = "Virtualize file and registry write failures to per-user locations (EnableVirtualization)" }
 )
 
 Write-Host "============================================"
@@ -101,7 +101,7 @@ foreach ($check in $checks) {
         $detail = "Value: $val (Expected: $($check.Expected))"
     }
     Write-Host "[$status] $($check.Desc)"
-    Write-Host "        Registry: $($check.Name) = $detail"
+    Write-Host "        Current: $detail"
     Write-Host ""
 }
 ```
