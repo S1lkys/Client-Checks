@@ -105,30 +105,133 @@ foreach ($check in $checks) {
     Write-Host ""
 }
 ```
-## Check NLA
+## Check RDP
 ```
 $hostname = hostname
-$nlaKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"
-$nlaName = "UserAuthentication"
+$rdpTcpKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"
+$tsKey     = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server"
+$fipsKey   = "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\FipsAlgorithmPolicy"
 
 Write-Host "============================================"
-Write-Host " NLA Audit - $hostname"
+Write-Host " RDP Security Audit - $hostname"
 Write-Host " $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
 Write-Host "============================================"
 Write-Host ""
-Write-Host "Registry: $nlaKey\$nlaName"
 
-$val = (Get-ItemProperty -Path $nlaKey -Name $nlaName -ErrorAction SilentlyContinue).$nlaName
-if ($null -eq $val) {
+# --- 1. NLA (Network Level Authentication) ---
+Write-Host "--- [1] Network Level Authentication (NLA) ---"
+Write-Host "Registry: $rdpTcpKey\UserAuthentication"
+$nla = (Get-ItemProperty -Path $rdpTcpKey -Name "UserAuthentication" -ErrorAction SilentlyContinue).UserAuthentication
+if ($null -eq $nla) {
     Write-Host "[INFO] UserAuthentication key not found. RDP may be disabled."
-    Write-Host "        Current: Not set"
-} elseif ($val -eq 1) {
-    Write-Host "[PASS] Network Level Authentication (NLA) is enforced."
-    Write-Host "        Current: Value: $val"
+    Write-Host "       Current: Not set"
+} elseif ($nla -eq 1) {
+    Write-Host "[PASS] NLA is enforced."
+    Write-Host "       Current: $nla"
 } else {
-    Write-Host "[FAIL] Network Level Authentication (NLA) is NOT enforced."
-    Write-Host "        Current: Value: $val (Expected: 1)"
+    Write-Host "[FAIL] NLA is NOT enforced."
+    Write-Host "       Current: $nla (Expected: 1)"
 }
+Write-Host ""
+
+# --- 2. SSL/TLS Transport Security Layer ---
+Write-Host "--- [2] SSL/TLS Enforcement (Security Layer) ---"
+Write-Host "Registry: $rdpTcpKey\SecurityLayer"
+$secLayer = (Get-ItemProperty -Path $rdpTcpKey -Name "SecurityLayer" -ErrorAction SilentlyContinue).SecurityLayer
+# 0 = RDP Security Layer, 1 = Negotiate, 2 = SSL/TLS
+if ($null -eq $secLayer) {
+    Write-Host "[INFO] SecurityLayer key not found."
+    Write-Host "       Current: Not set"
+} elseif ($secLayer -eq 2) {
+    Write-Host "[PASS] SSL/TLS is enforced (SecurityLayer = 2)."
+    Write-Host "       Current: $secLayer"
+} elseif ($secLayer -eq 1) {
+    Write-Host "[WARN] SecurityLayer is set to Negotiate (1). SSL is preferred but not enforced."
+    Write-Host "       Current: $secLayer (Expected: 2)"
+} else {
+    Write-Host "[FAIL] RDP Security Layer only (no SSL/TLS)."
+    Write-Host "       Current: $secLayer (Expected: 2)"
+}
+Write-Host ""
+
+# --- 3. Encryption Level ---
+Write-Host "--- [3] Encryption Level ---"
+Write-Host "Registry: $rdpTcpKey\MinEncryptionLevel"
+$encLevel = (Get-ItemProperty -Path $rdpTcpKey -Name "MinEncryptionLevel" -ErrorAction SilentlyContinue).MinEncryptionLevel
+# 1 = Low, 2 = Client Compatible, 3 = High, 4 = FIPS Compliant
+$fipsEnabled = (Get-ItemProperty -Path $fipsKey -Name "Enabled" -ErrorAction SilentlyContinue).Enabled
+if ($null -eq $encLevel) {
+    Write-Host "[INFO] MinEncryptionLevel key not found."
+    Write-Host "       Current: Not set"
+} elseif ($encLevel -ge 3) {
+    $label = if ($encLevel -eq 4) { "FIPS Compliant" } else { "High" }
+    Write-Host "[PASS] Encryption Level is '$label' ($encLevel)."
+    Write-Host "       Current: $encLevel"
+} else {
+    $label = if ($encLevel -eq 1) { "Low" } else { "Client Compatible" }
+    Write-Host "[FAIL] Encryption Level is '$label' ($encLevel). Expected: 3 (High) or 4 (FIPS)."
+    Write-Host "       Current: $encLevel (Expected: >= 3)"
+}
+if ($fipsEnabled -eq 1) {
+    Write-Host "[INFO] FIPS Algorithm Policy is globally enabled."
+}
+Write-Host ""
+
+# --- 4. RDP Service Network Restriction (Firewall) ---
+Write-Host "--- [4] RDP Firewall Scope Restriction ---"
+$rules = Get-NetFirewallRule -DisplayGroup "Remote Desktop" -ErrorAction SilentlyContinue |
+         Where-Object { $_.Enabled -eq "True" -and $_.Direction -eq "Inbound" }
+if ($null -eq $rules -or $rules.Count -eq 0) {
+    Write-Host "[INFO] No enabled inbound RDP firewall rules found. RDP may be blocked entirely."
+} else {
+    foreach ($rule in $rules) {
+        $filter  = $rule | Get-NetFirewallAddressFilter
+        $rAddr   = $filter.RemoteAddress
+        Write-Host "[RULE] '$($rule.DisplayName)' (Action: $($rule.Action))"
+        if ($rAddr -contains "Any" -or $rAddr -contains "*") {
+            Write-Host "[FAIL] Remote scope: ANY. RDP is reachable from all networks."
+            Write-Host "       Expected: Restricted to specific subnets or IPs."
+        } else {
+            Write-Host "[PASS] Remote scope restricted to: $($rAddr -join ', ')"
+        }
+    }
+}
+Write-Host ""
+
+# --- 5. Allowed RDP Users ---
+Write-Host "--- [5] Users Allowed to Log On via RDP ---"
+$rdpGroup   = "Remote Desktop Users"
+$members    = Get-LocalGroupMember -Group $rdpGroup -ErrorAction SilentlyContinue
+$rdpEnabled = (Get-ItemProperty -Path $tsKey -Name "fDenyTSConnections" -ErrorAction SilentlyContinue).fDenyTSConnections
+
+if ($rdpEnabled -eq 1) {
+    Write-Host "[INFO] RDP is disabled (fDenyTSConnections = 1)."
+} else {
+    Write-Host "[INFO] RDP is enabled (fDenyTSConnections = 0)."
+}
+
+Write-Host "[INFO] Members of '$rdpGroup':"
+if ($null -eq $members -or $members.Count -eq 0) {
+    Write-Host "       (none) - Only local Administrators can connect via RDP."
+} else {
+    foreach ($m in $members) {
+        Write-Host "       $($m.ObjectClass): $($m.Name)"
+    }
+    # Check for overly broad group membership
+    $broad = $members | Where-Object {
+        $_.Name -match "(?i)(Everyone|Authenticated Users|Domain Users|Jeder|Authentifizierte Benutzer|Domaenen-Benutzer|Domänen-Benutzer)"
+    }
+    if ($broad) {
+        Write-Host "[FAIL] Overly broad group detected: $($broad.Name -join ', ')"
+        Write-Host "       Expected: Only explicitly named users or restricted groups."
+    } else {
+        Write-Host "[PASS] No overly broad groups found in '$rdpGroup'."
+    }
+}
+Write-Host ""
+Write-Host "============================================"
+Write-Host " Audit Complete"
+Write-Host "============================================"
 ```
 
 ## Check LLMNR / Netbios / mDNS
