@@ -56,6 +56,13 @@ LSA-Schutz PPL und Credentialguard- Flags: RunAsPPL & LsaCfgFlags
 ```
 reg query HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa
 ```
+
+- RunAsPPL=0 – LSA Protection is disabled and LSASS runs unprotected;
+- RunAsPPL=1 – LSA Protection is enabled with UEFI lock;
+- RunAsPPL=2 – LSA Protection is enabled without UEFI lock.
+
+When LSA Protection is enabled with UEFI lock (RunAsPPL=1), the state of the protection is stored in a UEFI variable, i.e. in the machine’s firmware. Therefore, any subsequent modification of the setting in the registry has no effect on the protection; it will remain active. On the other hand, when LSA Protection is enabled without UEFI lock (RunAsPPL=2), it will be disabled after a reboot as soon as RunAsPPL is set to 0 or deleted.
+
 ## Domain Cached Credentials 
 ```
 $regPath = "HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon"
