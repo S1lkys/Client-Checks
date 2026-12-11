@@ -305,7 +305,113 @@ if ($adapters.Count -eq 0) {
     }
 }
 ```
+## Plug & Pwn 
+```
+$hostname = hostname
+$restrictionsKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions"
+$coInstallerKey  = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Installer"
 
+Write-Host "============================================"
+Write-Host " Device Installation Restrictions Audit - $hostname"
+Write-Host " $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
+Write-Host "============================================"
+Write-Host ""
+
+# --- 1. DenyDeviceClasses ---
+Write-Host "--- [1] DenyDeviceClasses ---"
+Write-Host "Registry: $restrictionsKey\DenyDeviceClasses"
+$val = (Get-ItemProperty -Path $restrictionsKey -Name "DenyDeviceClasses" -ErrorAction SilentlyContinue).DenyDeviceClasses
+if ($null -eq $val) {
+    Write-Host "[FAIL] Not configured. No device classes are blocked."
+} else {
+    Write-Host "[PASS] DenyDeviceClasses is configured."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- 2. DenyDeviceIDs ---
+Write-Host "--- [2] DenyDeviceIDs ---"
+Write-Host "Registry: $restrictionsKey\DenyDeviceIDs"
+$val = (Get-ItemProperty -Path $restrictionsKey -Name "DenyDeviceIDs" -ErrorAction SilentlyContinue).DenyDeviceIDs
+if ($null -eq $val) {
+    Write-Host "[FAIL] Not configured. No device IDs are blocked."
+} else {
+    Write-Host "[PASS] DenyDeviceIDs is configured."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- 3. DenyInstanceIDs ---
+Write-Host "--- [3] DenyInstanceIDs ---"
+Write-Host "Registry: $restrictionsKey\DenyInstanceIDs"
+$val = (Get-ItemProperty -Path $restrictionsKey -Name "DenyInstanceIDs" -ErrorAction SilentlyContinue).DenyInstanceIDs
+if ($null -eq $val) {
+    Write-Host "[FAIL] Not configured. No device instance IDs are blocked."
+} else {
+    Write-Host "[PASS] DenyInstanceIDs is configured."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- 4. DenyRemovableDevices ---
+Write-Host "--- [4] DenyRemovableDevices ---"
+Write-Host "Registry: $restrictionsKey\DenyRemovableDevices"
+$val = (Get-ItemProperty -Path $restrictionsKey -Name "DenyRemovableDevices" -ErrorAction SilentlyContinue).DenyRemovableDevices
+if ($null -eq $val) {
+    Write-Host "[FAIL] Not configured. Removable devices are not blocked."
+} else {
+    Write-Host "[PASS] DenyRemovableDevices is configured."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- 5. AllowDenyLayered ---
+Write-Host "--- [5] AllowDenyLayered ---"
+Write-Host "Registry: $restrictionsKey\AllowDenyLayered"
+$val = (Get-ItemProperty -Path $restrictionsKey -Name "AllowDenyLayered" -ErrorAction SilentlyContinue).AllowDenyLayered
+if ($null -eq $val) {
+    Write-Host "[FAIL] Not configured. Layered evaluation of Allow/Deny policies is not active."
+} else {
+    Write-Host "[PASS] AllowDenyLayered is configured."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- 6. DisableCoInstallers ---
+Write-Host "--- [6] DisableCoInstallers ---"
+Write-Host "Registry: $coInstallerKey\DisableCoInstallers"
+$val = (Get-ItemProperty -Path $coInstallerKey -Name "DisableCoInstallers" -ErrorAction SilentlyContinue).DisableCoInstallers
+if ($null -eq $val -or $val -eq 0) {
+    Write-Host "[FAIL] Co-Installers are enabled. Driver co-installers run as SYSTEM during PnP installation."
+    Write-Host "       Current: $(if ($null -eq $val) { 'Not set' } else { $val }) (Expected: 1)"
+} else {
+    Write-Host "[PASS] Co-Installers are disabled."
+    Write-Host "       Current: $val"
+}
+Write-Host ""
+
+# --- Summary ---
+$keyExists = Test-Path $restrictionsKey
+if (-not $keyExists) {
+    Write-Host "[CRITICAL] Restrictions registry key does not exist. No device installation restrictions are in place."
+} else {
+    $denyPolicies = @("DenyDeviceClasses", "DenyDeviceIDs", "DenyInstanceIDs", "DenyRemovableDevices")
+    $anyDeny = $false
+    foreach ($p in $denyPolicies) {
+        if ($null -ne (Get-ItemProperty -Path $restrictionsKey -Name $p -ErrorAction SilentlyContinue).$p) {
+            $anyDeny = $true
+            break
+        }
+    }
+    if (-not $anyDeny) {
+        Write-Host "[CRITICAL] No Deny policy is defined. Installation of arbitrary USB devices and drivers is unrestricted."
+    }
+}
+Write-Host ""
+Write-Host "============================================"
+Write-Host " Audit Complete"
+Write-Host "============================================"
+```
 
 ## Applocker + CLM + AV Bypass through MSIX Package
 1. Copy MSIX-Applocker-Bypass_1.0.20.0_x64_Debug.msix to writable folder
